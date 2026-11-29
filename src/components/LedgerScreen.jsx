@@ -184,10 +184,17 @@ export default function LedgerScreen({
         )}
       </section>
 
-      {/* Recent Ledger Transactions */}
+      {/* Recent Ledger Transactions (Latest 10 of N shown) */}
       <section className="ledger-card" aria-label="Recent transactions">
         <h2 className="section-heading">
-          {t('ledger.savedTransactions')} ({state.ledger.length})
+          {t('ledger.savedTransactions')} (
+          {state.ledger.length > 0
+            ? t('ledger.latestOf', {
+                shown: Math.min(10, state.ledger.length),
+                total: state.ledger.length,
+              })
+            : 0}
+          )
         </h2>
         {state.ledger.length === 0 ? (
           <p className="empty-text">{t('ledger.noTransactions')}</p>
