@@ -1,5 +1,6 @@
 import { buildReminderMessage, LANGUAGE_BY_CODE } from '../data/dictionaries.js';
 import { LOW_STOCK_THRESHOLD, OWNER_PHONE } from '../data/seedData.js';
+import { t } from '../data/translations.js';
 import { computeTodaySummary, formatRupees } from '../engine/askYourShop.js';
 import {
   buildDailyReportMessage,
@@ -36,42 +37,45 @@ export default function LedgerScreen({
     <div className="screen-content">
       {/* Daily Report Card (Owner-only) */}
       <section className="ledger-card" aria-label="Daily Report">
-        <h2 className="section-heading">Daily Report</h2>
-        <div className="sales-total-big">₹{formatRupees(summary.salesTotal)}</div>
+        <h2 className="section-heading">{t('ledger.dailyReport')}</h2>
+        <div>
+          <div className="split-label">{t('ledger.totalSales')}</div>
+          <div className="sales-total-big">₹{formatRupees(summary.salesTotal)}</div>
+        </div>
 
         <div className="split-grid">
           <div className="split-box">
-            <span className="split-label">Total Bills</span>
+            <span className="split-label">{t('ledger.totalBills')}</span>
             <strong className="split-val">{summary.billCount}</strong>
           </div>
           <div className="split-box">
-            <span className="split-label">By Owner</span>
+            <span className="split-label">{t('ledger.ownerBills')}</span>
             <strong className="split-val">{summary.ownerBillCount}</strong>
           </div>
           <div className="split-box">
-            <span className="split-label">By Staff</span>
+            <span className="split-label">{t('ledger.staffBills')}</span>
             <strong className="split-val">{summary.staffBillCount}</strong>
           </div>
         </div>
 
         <div className="split-grid">
           <div className="split-box">
-            <span className="split-label">Cash</span>
+            <span className="split-label">{t('payment.cash')}</span>
             <strong className="split-val">₹{formatRupees(summary.cashTotal)}</strong>
           </div>
           <div className="split-box">
-            <span className="split-label">UPI</span>
+            <span className="split-label">{t('payment.upi')}</span>
             <strong className="split-val">₹{formatRupees(summary.upiTotal)}</strong>
           </div>
           <div className="split-box split-box-warn">
-            <span className="split-label">Udhaar</span>
+            <span className="split-label">{t('payment.udhaar')}</span>
             <strong className="split-val">₹{formatRupees(summary.udhaarTotal)}</strong>
           </div>
         </div>
 
         {summary.paymentsCollected > 0 && (
           <p className="ledger-subnote">
-            Udhaar payments collected today: ₹{formatRupees(summary.paymentsCollected)}
+            {t('ledger.paymentsCollected')} ₹{formatRupees(summary.paymentsCollected)}
           </p>
         )}
 
@@ -82,20 +86,20 @@ export default function LedgerScreen({
             target="_blank"
             rel="noopener noreferrer"
           >
-            Send report on WhatsApp
+            {t('ledger.sendReportWhatsApp')}
           </a>
           <a
             className="link-action-btn link-sms-btn"
             href={buildSmsLink(OWNER_PHONE, dailyReportMsg)}
           >
-            Send report by SMS
+            {t('ledger.sendReportSms')}
           </a>
         </div>
       </section>
 
       {/* Customer Dues & App-Language Reminder Links */}
       <section className="ledger-card" aria-label="Customer dues">
-        <h2 className="section-heading">Customer Udhaar Dues</h2>
+        <h2 className="section-heading">{t('ledger.customerDues')}</h2>
         <div className="customer-list">
           {state.customers.map((cust) => {
             const reminderText = buildReminderMessage(cust, appLangCode);
@@ -105,10 +109,11 @@ export default function LedgerScreen({
             return (
               <div key={cust.id} className="customer-row-block">
                 <div className="customer-top-row">
-                  <div>
+                  <div className="customer-info">
                     <div className="customer-name">{cust.name}</div>
                     <div className="customer-meta">
-                      Balance: <strong>₹{formatRupees(cust.balance)}</strong>
+                      {t('ledger.balance')}:{' '}
+                      <strong>₹{formatRupees(cust.balance)}</strong>
                       {hasPhone ? ` · ${cust.phone}` : ''}
                     </div>
                   </div>
@@ -118,7 +123,7 @@ export default function LedgerScreen({
                     disabled={!hasDue}
                     onClick={() => onSendReminder(cust.id)}
                   >
-                    Send reminder to {cust.name}
+                    {t('ledger.sendReminderTo', { name: cust.name })}
                   </button>
                 </div>
 
@@ -132,13 +137,13 @@ export default function LedgerScreen({
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          Send on WhatsApp
+                          {t('ledger.sendWhatsApp')}
                         </a>
                         <a
                           className="link-action-btn link-sms-btn"
                           href={buildSmsLink(cust.phone, reminderText)}
                         >
-                          Send by SMS
+                          {t('ledger.sendSms')}
                         </a>
                       </>
                     ) : (
@@ -148,14 +153,14 @@ export default function LedgerScreen({
                           className="link-action-btn link-btn-disabled"
                           disabled
                         >
-                          Send on WhatsApp
+                          {t('ledger.sendWhatsApp')}
                         </button>
                         <button
                           type="button"
                           className="link-action-btn link-btn-disabled"
                           disabled
                         >
-                          Send by SMS
+                          {t('ledger.sendSms')}
                         </button>
                       </>
                     )}
@@ -169,7 +174,10 @@ export default function LedgerScreen({
         {state.lastReminder && (
           <div className="simulated-reminder" role="status">
             <div className="reminder-header">
-              Message to {state.lastReminder.customerName} ({appLangLabel})
+              {t('ledger.messagePreviewHeader', {
+                name: state.lastReminder.customerName,
+                lang: appLangLabel,
+              })}
             </div>
             <p className="reminder-body">{previewMessage}</p>
           </div>
@@ -178,23 +186,31 @@ export default function LedgerScreen({
 
       {/* Recent Ledger Transactions */}
       <section className="ledger-card" aria-label="Recent transactions">
-        <h2 className="section-heading">Saved Transactions ({state.ledger.length})</h2>
+        <h2 className="section-heading">
+          {t('ledger.savedTransactions')} ({state.ledger.length})
+        </h2>
         {state.ledger.length === 0 ? (
-          <p className="empty-text">No bills or payments saved yet.</p>
+          <p className="empty-text">{t('ledger.noTransactions')}</p>
         ) : (
           <ul className="tx-list">
             {state.ledger.slice(0, 10).map((entry) => (
               <li key={entry.id} className="tx-item">
                 {entry.kind === 'bill' ? (
                   <span>
-                    Bill ({entry.createdByRole === 'staff' ? 'Staff' : 'Owner'}) ·{' '}
-                    {entry.paymentMode.toUpperCase()}
+                    {t('ledger.txBill')} (
+                    {entry.createdByRole === 'staff' ? t('role.staff') : t('role.owner')}
+                    ) ·{' '}
+                    {entry.paymentMode === 'upi'
+                      ? t('payment.upi')
+                      : entry.paymentMode === 'udhaar'
+                        ? t('payment.udhaar')
+                        : t('payment.cash')}
                     {entry.customerName ? ` (${entry.customerName})` : ''} —{' '}
                     <strong>₹{formatRupees(entry.total)}</strong>
                   </span>
                 ) : (
                   <span>
-                    Payment · {entry.customerName} —{' '}
+                    {t('ledger.txPayment')} · {entry.customerName} —{' '}
                     <strong>₹{formatRupees(entry.amount)}</strong>
                   </span>
                 )}
@@ -206,7 +222,9 @@ export default function LedgerScreen({
 
       {/* Inventory & Stock */}
       <section className="ledger-card" aria-label="Inventory stock">
-        <h2 className="section-heading">Stock ({state.items.length} items)</h2>
+        <h2 className="section-heading">
+          {t('ledger.stock', { count: state.items.length })}
+        </h2>
         <div className="stock-grid">
           {state.items.map((item) => {
             const isLow = item.stock <= LOW_STOCK_THRESHOLD;
@@ -221,7 +239,7 @@ export default function LedgerScreen({
                   <strong>
                     {formatRupees(item.stock)} {item.unit}
                   </strong>
-                  {isLow ? ' LOW' : ''}
+                  {isLow ? ` ${t('ledger.low')}` : ''}
                 </span>
               </div>
             );
@@ -231,7 +249,7 @@ export default function LedgerScreen({
 
       {aliasEntries.length > 0 && (
         <section className="ledger-card" aria-label="Remembered aliases">
-          <h2 className="section-heading">Remembered Aliases</h2>
+          <h2 className="section-heading">{t('ledger.rememberedAliases')}</h2>
           <ul className="tx-list">
             {aliasEntries.map(([alias, itemId]) => {
               const target = state.items.find((it) => it.id === itemId);
@@ -246,7 +264,7 @@ export default function LedgerScreen({
       )}
 
       <button type="button" className="reset-demo-btn" onClick={onResetDemo}>
-        Reset Seed Data
+        {t('ledger.resetSeed')}
       </button>
     </div>
   );

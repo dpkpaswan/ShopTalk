@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { UI_LABELS } from '../data/dictionaries.js';
 import { DEMO_STEPS } from '../data/demoScript.js';
+import { t } from '../data/translations.js';
 import { computeTodaySummary, formatRupees } from '../engine/askYourShop.js';
 import { computeDraftTotal } from '../engine/shopReducer.js';
 import PendingPrompt from './PendingPrompt.jsx';
@@ -21,13 +21,14 @@ export default function HomeScreen({
   onCommand,
   onPickCandidate,
   onSelectPayment,
+  onOpenUpi,
+  onSimulateUpiPayment,
   onStartDemo,
   onNextDemoStep,
   onToggleDemoAutoPlay,
   onStopDemo,
   onOpenBill,
 }) {
-  const labels = UI_LABELS[state.language] || UI_LABELS.en;
   const today = computeTodaySummary(state.ledger);
   const draftTotal = computeDraftTotal(state.draftBill);
   const chatScrollRef = useRef(null);
@@ -43,12 +44,13 @@ export default function HomeScreen({
       {/* Today's Total + Live Draft Pill */}
       <section className="summary-strip" aria-label="Today summary">
         <div>
-          <div className="summary-label">{labels.todayTotal}</div>
+          <div className="summary-label">{t('home.todayTotal')}</div>
           <div className="summary-amount">₹{formatRupees(today.salesTotal)}</div>
         </div>
         {state.draftBill.length > 0 && (
           <button type="button" className="draft-pill-btn" onClick={onOpenBill}>
-            Draft: {state.draftBill.length} items · ₹{formatRupees(draftTotal)}
+            {t('home.draftPill', { count: state.draftBill.length })} · ₹
+            {formatRupees(draftTotal)}
           </button>
         )}
       </section>
@@ -66,21 +68,27 @@ export default function HomeScreen({
       <PendingPrompt
         pendingAction={state.pendingAction}
         customers={state.customers}
+        language={state.language}
         onCommand={onCommand}
         onPickCandidate={onPickCandidate}
         onSelectPayment={onSelectPayment}
+        onOpenUpi={onOpenUpi}
+        onSimulateUpiPayment={onSimulateUpiPayment}
       />
 
       {/* Demo Mode Trigger or Interactive Demo Chat */}
       {!demoChat ? (
         <button type="button" className="demo-btn" onClick={onStartDemo}>
-          {labels.demoMode}
+          {t('home.demoMode')}
         </button>
       ) : (
         <section className="demo-chat-card" aria-label="Demo Mode chat">
           <div className="demo-chat-header">
             <span className="demo-step-counter">
-              Step {demoChat.stepIndex + 1} / {DEMO_STEPS.length}
+              {t('home.stepCounter', {
+                step: demoChat.stepIndex + 1,
+                total: DEMO_STEPS.length,
+              })}
             </span>
             <div className="demo-header-actions">
               <button
@@ -88,10 +96,10 @@ export default function HomeScreen({
                 className={`demo-auto-btn ${demoChat.autoPlay ? 'demo-auto-btn-on' : ''}`}
                 onClick={onToggleDemoAutoPlay}
               >
-                {demoChat.autoPlay ? 'Auto: On' : 'Auto: Off'}
+                {demoChat.autoPlay ? t('home.autoOn') : t('home.autoOff')}
               </button>
               <button type="button" className="demo-stop-btn" onClick={onStopDemo}>
-                Stop
+                {t('home.stop')}
               </button>
             </div>
           </div>
@@ -110,7 +118,7 @@ export default function HomeScreen({
                   }`}
                 >
                   <div className="chat-sender">
-                    {msg.sender === 'shopkeeper' ? 'Shopkeeper' : 'ShopTalk'}
+                    {msg.sender === 'shopkeeper' ? t('home.shopkeeper') : 'ShopTalk'}
                   </div>
                   <div className="chat-text">{msg.text}</div>
                   {msg.localizedText && msg.localizedText !== msg.text && (
@@ -123,7 +131,7 @@ export default function HomeScreen({
             {demoChat.phase === 'thinking' && (
               <div className="chat-bubble-row chat-row-bot">
                 <div className="chat-bubble chat-bubble-bot chat-thinking">
-                  ShopTalk replying…
+                  {t('home.replying')}
                 </div>
               </div>
             )}
@@ -137,10 +145,10 @@ export default function HomeScreen({
               onClick={onNextDemoStep}
             >
               {demoChat.phase === 'thinking'
-                ? 'Wait 1.5s…'
+                ? t('home.waitDelay')
                 : demoChat.stepIndex < DEMO_STEPS.length - 1
-                  ? 'Next'
-                  : 'Finish Demo'}
+                  ? t('home.next')
+                  : t('home.finishDemo')}
             </button>
           </div>
         </section>

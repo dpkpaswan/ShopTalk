@@ -1,3 +1,4 @@
+import { t } from '../data/translations.js';
 import { formatRupees } from '../engine/askYourShop.js';
 
 /**
@@ -7,16 +8,19 @@ import { formatRupees } from '../engine/askYourShop.js';
 export default function PendingPrompt({
   pendingAction,
   customers,
+  language,
   onCommand,
   onPickCandidate,
   onSelectPayment,
+  onOpenUpi,
+  onSimulateUpiPayment,
 }) {
   if (!pendingAction) return null;
 
   if (pendingAction.type === 'DISAMBIGUATE_ITEM') {
     return (
-      <section className="prompt-card" aria-label="Choose item">
-        <h3 className="prompt-title">Choose exact item:</h3>
+      <section className="prompt-card" aria-label="Choose item" data-lang={language}>
+        <h3 className="prompt-title">{t('prompt.chooseItem')}</h3>
         <div className="prompt-btn-grid">
           {pendingAction.candidates.map((item) => (
             <button
@@ -34,7 +38,7 @@ export default function PendingPrompt({
           className="cancel-choice-btn"
           onClick={() => onCommand('no')}
         >
-          Cancel
+          {t('common.cancel')}
         </button>
       </section>
     );
@@ -42,8 +46,10 @@ export default function PendingPrompt({
 
   if (pendingAction.type === 'DISAMBIGUATE_CUSTOMER') {
     return (
-      <section className="prompt-card" aria-label="Choose customer">
-        <h3 className="prompt-title">Which {pendingAction.firstName}?</h3>
+      <section className="prompt-card" aria-label="Choose customer" data-lang={language}>
+        <h3 className="prompt-title">
+          {t('prompt.whichCustomer', { name: pendingAction.firstName })}
+        </h3>
         <div className="prompt-btn-grid">
           {pendingAction.candidates.map((cust) => (
             <button
@@ -52,7 +58,7 @@ export default function PendingPrompt({
               className="big-choice-btn"
               onClick={() => onPickCandidate(cust.id)}
             >
-              {cust.name} (Due ₹{formatRupees(cust.balance)})
+              {cust.name} ({t('prompt.due', { amount: formatRupees(cust.balance) })})
             </button>
           ))}
         </div>
@@ -61,7 +67,7 @@ export default function PendingPrompt({
           className="cancel-choice-btn"
           onClick={() => onCommand('no')}
         >
-          Cancel
+          {t('common.cancel')}
         </button>
       </section>
     );
@@ -69,9 +75,9 @@ export default function PendingPrompt({
 
   if (pendingAction.type === 'PAYMENT_CHOICE') {
     return (
-      <section className="prompt-card" aria-label="Select payment mode">
+      <section className="prompt-card" aria-label="Select payment mode" data-lang={language}>
         <h3 className="prompt-title">
-          Total ₹{formatRupees(pendingAction.total)} — Cash, UPI, or Udhaar?
+          {t('payment.promptTitle', { total: formatRupees(pendingAction.total) })}
         </h3>
         <div className="prompt-btn-grid">
           <button
@@ -79,21 +85,21 @@ export default function PendingPrompt({
             className="big-choice-btn"
             onClick={() => onSelectPayment('cash')}
           >
-            Cash
+            {t('payment.cash')}
           </button>
           <button
             type="button"
             className="big-choice-btn"
             onClick={() => onSelectPayment('upi')}
           >
-            UPI
+            {t('payment.upi')}
           </button>
           <button
             type="button"
             className="big-choice-btn big-choice-warn"
             onClick={() => onCommand('udhaar')}
           >
-            Udhaar
+            {t('payment.udhaar')}
           </button>
         </div>
         <button
@@ -101,7 +107,7 @@ export default function PendingPrompt({
           className="cancel-choice-btn"
           onClick={() => onCommand('no')}
         >
-          Back to Draft
+          {t('payment.backToDraft')}
         </button>
       </section>
     );
@@ -109,8 +115,8 @@ export default function PendingPrompt({
 
   if (pendingAction.type === 'UDHAAR_CUSTOMER_PROMPT') {
     return (
-      <section className="prompt-card" aria-label="Choose udhaar customer">
-        <h3 className="prompt-title">Say or tap customer account:</h3>
+      <section className="prompt-card" aria-label="Choose udhaar customer" data-lang={language}>
+        <h3 className="prompt-title">{t('prompt.sayOrTapCustomer')}</h3>
         <div className="prompt-btn-grid">
           {customers.map((cust) => (
             <button
@@ -128,7 +134,7 @@ export default function PendingPrompt({
           className="cancel-choice-btn"
           onClick={() => onCommand('no')}
         >
-          Cancel
+          {t('common.cancel')}
         </button>
       </section>
     );
@@ -136,19 +142,57 @@ export default function PendingPrompt({
 
   if (pendingAction.type === 'UNKNOWN_ITEM_PRICE') {
     return (
-      <section className="prompt-card" aria-label="Unknown item price">
+      <section className="prompt-card" aria-label="Unknown item price" data-lang={language}>
         <h3 className="prompt-title">
-          Unknown item: {pendingAction.itemName}
+          {t('prompt.unknownItem', { name: pendingAction.itemName })}
         </h3>
-        <p className="prompt-subtext">
-          Speak or type the price in rupees (e.g. &ldquo;15 rupees&rdquo;) or say &ldquo;same as Rice&rdquo;.
-        </p>
+        <p className="prompt-subtext">{t('prompt.unknownItemHint')}</p>
         <button
           type="button"
           className="cancel-choice-btn"
           onClick={() => onCommand('no')}
         >
-          Cancel
+          {t('common.cancel')}
+        </button>
+      </section>
+    );
+  }
+
+  if (pendingAction.type === 'UPI_PAYMENT_PENDING') {
+    return (
+      <section className="prompt-card" aria-label="Waiting for UPI payment" data-lang={language}>
+        <h3 className="prompt-title">
+          Waiting for payment — ₹{formatRupees(pendingAction.total)}
+        </h3>
+        <p className="prompt-subtext">DEMO PAYMENT: simulated, no real money</p>
+        <div className="prompt-btn-grid">
+          {onOpenUpi && (
+            <button
+              type="button"
+              className="big-choice-btn big-choice-warn"
+              onClick={onOpenUpi}
+            >
+              Show UPI QR
+            </button>
+          )}
+          <button
+            type="button"
+            className="big-choice-btn"
+            onClick={() =>
+              onSimulateUpiPayment
+                ? onSimulateUpiPayment()
+                : onCommand('payment received')
+            }
+          >
+            Simulate customer payment
+          </button>
+        </div>
+        <button
+          type="button"
+          className="cancel-choice-btn"
+          onClick={() => onCommand('no')}
+        >
+          {t('common.cancel')}
         </button>
       </section>
     );
@@ -156,22 +200,22 @@ export default function PendingPrompt({
 
   // Yes / No confirmations (Udhaar, Payment, Large Order, Alias)
   return (
-    <section className="prompt-card" aria-label="Confirmation required">
-      <h3 className="prompt-title">Confirm action by voice (&ldquo;yes&rdquo;) or tap:</h3>
+    <section className="prompt-card" aria-label="Confirmation required" data-lang={language}>
+      <h3 className="prompt-title">{t('prompt.confirmTitle')}</h3>
       <div className="prompt-btn-grid">
         <button
           type="button"
           className="big-choice-btn"
           onClick={() => onCommand('yes')}
         >
-          Yes, Confirm
+          {t('prompt.yesConfirm')}
         </button>
         <button
           type="button"
           className="cancel-choice-btn"
           onClick={() => onCommand('no')}
         >
-          No, Cancel
+          {t('prompt.noCancel')}
         </button>
       </div>
     </section>

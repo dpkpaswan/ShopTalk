@@ -1,7 +1,9 @@
 /**
- * Pure URL and report-text builders for WhatsApp and SMS share links.
+ * Pure URL and report-text builders for WhatsApp, SMS, and demo UPI links.
  * No external API keys or servers required.
  */
+
+import { DEFAULT_SHOP_NAME, DEMO_UPI_ID } from '../data/seedData.js';
 
 export function canSendReminder(customer) {
   return Boolean(customer && Number(customer.balance) > 0);
@@ -41,4 +43,21 @@ export function buildDailyReportMessage(summary) {
     `UPI Rs ${formatMoney(summary.upiTotal)}, ` +
     `Udhaar Rs ${formatMoney(summary.udhaarTotal)}).`
   );
+}
+
+/**
+ * Builds a demo-only UPI URI for offline QR rendering.
+ * Format: upi://pay?pa=<fake UPI ID>&pn=<shop name>&am=<total>&cu=INR
+ */
+export function buildUpiPaymentLink(
+  total,
+  shopName = DEFAULT_SHOP_NAME,
+  upiId = DEMO_UPI_ID
+) {
+  const pa = String(upiId || DEMO_UPI_ID).trim() || DEMO_UPI_ID;
+  const pn = encodeURIComponent(
+    String(shopName || DEFAULT_SHOP_NAME).trim() || DEFAULT_SHOP_NAME
+  );
+  const am = formatMoney(total);
+  return `upi://pay?pa=${pa}&pn=${pn}&am=${am}&cu=INR`;
 }

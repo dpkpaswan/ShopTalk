@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { LANGUAGES } from '../data/dictionaries.js';
+import { setActiveLanguage, t } from '../data/translations.js';
 
 /**
  * Small, offline-ready landing screen with guest entry, Demo Mode launch,
@@ -13,6 +14,7 @@ export default function LandingScreen({
   onSaveProfile,
   onTryDemo,
 }) {
+  setActiveLanguage(language);
   const [showProfileForm, setShowProfileForm] = useState(false);
   const [ownerName, setOwnerName] = useState(profile?.ownerName || '');
   const [shopName, setShopName] = useState(profile?.shopName || '');
@@ -28,7 +30,7 @@ export default function LandingScreen({
         <div className="header-top">
           <div>
             <h1 className="brand-title">ShopTalk</h1>
-            <p className="brand-tagline">Speak your bills. Track your udhaar.</p>
+            <p className="brand-tagline">{t('header.tagline')}</p>
           </div>
           <select
             aria-label="Language"
@@ -47,15 +49,9 @@ export default function LandingScreen({
 
       <main className="landing-main">
         <section className="landing-card" aria-label="About ShopTalk">
-          <h2 className="section-heading">Voice Billing &amp; Udhaar</h2>
-          <p className="landing-desc">
-            Voice-first billing and credit tracking built for small shops across
-            southern India.
-          </p>
-          <p className="landing-desc">
-            Works offline in 6 languages — no login, no server, and no API keys
-            needed.
-          </p>
+          <h2 className="section-heading">{t('landing.heading')}</h2>
+          <p className="landing-desc">{t('landing.desc1')}</p>
+          <p className="landing-desc">{t('landing.desc2')}</p>
 
           <div className="landing-actions">
             <button
@@ -63,7 +59,7 @@ export default function LandingScreen({
               className="landing-primary-btn"
               onClick={onContinueGuest}
             >
-              Continue as guest
+              {t('landing.continueGuest')}
             </button>
 
             <button
@@ -71,7 +67,7 @@ export default function LandingScreen({
               className="landing-secondary-btn"
               onClick={() => setShowProfileForm((open) => !open)}
             >
-              Sign up / Login
+              {t('landing.signUpLogin')}
             </button>
 
             <button
@@ -79,53 +75,50 @@ export default function LandingScreen({
               className="landing-demo-btn"
               onClick={onTryDemo}
             >
-              Try Demo Mode
+              {t('landing.tryDemo')}
             </button>
           </div>
         </section>
 
         {showProfileForm && (
           <section className="landing-card" aria-label="Local profile">
-            <h2 className="section-heading">Local Profile</h2>
-            <p className="landing-profile-note">
-              Saved only in this browser (localStorage). No password, no account,
-              and no server login.
-            </p>
+            <h2 className="section-heading">{t('landing.localProfile')}</h2>
+            <p className="landing-profile-note">{t('landing.localProfileNote')}</p>
             <form className="profile-form" onSubmit={handleSubmitProfile}>
               <label className="profile-field">
-                <span className="settings-label">Owner name</span>
+                <span className="settings-label">{t('landing.ownerName')}</span>
                 <input
                   type="text"
                   className="profile-input"
                   value={ownerName}
                   onChange={(e) => setOwnerName(e.target.value)}
-                  placeholder="e.g. Deepak"
+                  placeholder={t('landing.ownerPlaceholder')}
                   required
                 />
               </label>
 
               <label className="profile-field">
-                <span className="settings-label">Shop name</span>
+                <span className="settings-label">{t('landing.shopName')}</span>
                 <input
                   type="text"
                   className="profile-input"
                   value={shopName}
                   onChange={(e) => setShopName(e.target.value)}
-                  placeholder="e.g. Sri Lakshmi Stores"
+                  placeholder={t('landing.shopPlaceholder')}
                   required
                 />
               </label>
 
               <div className="profile-btn-row">
                 <button type="submit" className="landing-primary-btn">
-                  Save Local Profile
+                  {t('landing.saveProfile')}
                 </button>
                 <button
                   type="button"
                   className="cancel-choice-btn"
                   onClick={() => setShowProfileForm(false)}
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
               </div>
             </form>

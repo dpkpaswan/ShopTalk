@@ -157,6 +157,22 @@ export function parseUtterance(rawText, state) {
       const udhaarCust = extractUdhaarCustomer(rawText) || norm;
       return { type: 'UDHAAR_REQUEST', customerQuery: udhaarCust };
     }
+
+    if (pending.type === 'UPI_PAYMENT_PENDING') {
+      const yn = classifyYesNo(norm);
+      if (yn === 'no') return { type: 'CANCEL_PENDING' };
+      if (
+        /^(?:payment received|received|payment done|upi received|simulate customer payment|customer paid|paid)$/.test(
+          norm
+        ) ||
+        /\b(?:payment received|upi received|payment done|simulate customer payment)\b/.test(
+          norm
+        )
+      ) {
+        return { type: 'CONFIRM_UPI_PAYMENT' };
+      }
+      return { type: 'LOW_CONFIDENCE_PENDING' };
+    }
   }
 
   // 2. Undo command

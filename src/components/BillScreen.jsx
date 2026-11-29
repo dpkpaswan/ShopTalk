@@ -1,3 +1,4 @@
+import { t } from '../data/translations.js';
 import { formatRupees } from '../engine/askYourShop.js';
 import { computeDraftTotal } from '../engine/shopReducer.js';
 import PendingPrompt from './PendingPrompt.jsx';
@@ -17,6 +18,8 @@ export default function BillScreen({
   onCommand,
   onPickCandidate,
   onSelectPayment,
+  onOpenUpi,
+  onSimulateUpiPayment,
 }) {
   const grandTotal = computeDraftTotal(state.draftBill);
 
@@ -35,31 +38,32 @@ export default function BillScreen({
       <PendingPrompt
         pendingAction={state.pendingAction}
         customers={state.customers}
+        language={state.language}
         onCommand={onCommand}
         onPickCandidate={onPickCandidate}
         onSelectPayment={onSelectPayment}
+        onOpenUpi={onOpenUpi}
+        onSimulateUpiPayment={onSimulateUpiPayment}
       />
 
       <section className="bill-card" aria-label="Live draft bill">
         <div className="bill-card-header">
-          <h2 className="section-heading">Draft Bill</h2>
+          <h2 className="section-heading">{t('bill.heading')}</h2>
           <span className="bill-role-tag">
-            {state.role === 'owner' ? 'Owner' : 'Counter Staff'}
+            {state.role === 'owner' ? t('role.owner') : t('role.staff')}
           </span>
         </div>
 
         {state.draftBill.length === 0 ? (
-          <p className="empty-text">
-            No items in draft yet. Speak or type items above (e.g. &ldquo;2 kg rice, 1 surf excel, 3 Parle-G&rdquo;).
-          </p>
+          <p className="empty-text">{t('bill.empty')}</p>
         ) : (
           <>
             <div className="bill-table" role="table" aria-label="Bill line items">
               <div className="bill-row bill-head" role="row">
-                <span role="columnheader">Item</span>
-                <span role="columnheader">Qty</span>
-                <span role="columnheader">Rate</span>
-                <span role="columnheader">Total</span>
+                <span role="columnheader">{t('bill.colItem')}</span>
+                <span role="columnheader">{t('bill.colQty')}</span>
+                <span role="columnheader">{t('bill.colRate')}</span>
+                <span role="columnheader">{t('bill.colTotal')}</span>
                 <span role="columnheader" aria-label="Remove" />
               </div>
 
@@ -112,7 +116,7 @@ export default function BillScreen({
             </div>
 
             <div className="grand-total-bar">
-              <span>Grand Total</span>
+              <span>{t('bill.grandTotal')}</span>
               <span className="grand-total-value">₹{formatRupees(grandTotal)}</span>
             </div>
 
@@ -123,14 +127,14 @@ export default function BillScreen({
                   className="done-bill-btn"
                   onClick={() => onCommand('done')}
                 >
-                  Done (Save Bill)
+                  {t('bill.doneSave')}
                 </button>
                 <button
                   type="button"
                   className="undo-btn"
                   onClick={() => onCommand('undo')}
                 >
-                  Undo
+                  {t('bill.undo')}
                 </button>
               </div>
             )}

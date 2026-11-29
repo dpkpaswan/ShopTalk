@@ -1,4 +1,4 @@
-import { UI_LABELS } from '../data/dictionaries.js';
+import { t } from '../data/translations.js';
 
 /**
  * Bottom navigation bar for Home, Bill, and Ledger screens.
@@ -9,25 +9,27 @@ export default function BottomNav({
   draftCount,
   onNavigate,
 }) {
-  const labels = UI_LABELS[language] || UI_LABELS.en;
-
   return (
-    <nav className="bottom-nav" aria-label="Main navigation">
+    <nav className="bottom-nav" aria-label="Main navigation" data-lang={language}>
       <button
         type="button"
         className={`nav-btn ${activeScreen === 'home' ? 'nav-btn-active' : ''}`}
         onClick={() => onNavigate('home')}
       >
-        {labels.home}
+        <span className="nav-btn-text">{t('nav.home')}</span>
       </button>
 
       <button
         type="button"
-        className={`nav-btn ${activeScreen === 'bill' ? 'nav-btn-active' : ''}`}
+        className={`nav-btn ${
+          activeScreen === 'bill' || activeScreen === 'upi' ? 'nav-btn-active' : ''
+        }`}
         onClick={() => onNavigate('bill')}
       >
-        {labels.bill}
-        {draftCount > 0 ? ` (${draftCount})` : ''}
+        <span className="nav-btn-text">
+          {t('nav.bill')}
+          {draftCount > 0 ? ` (${draftCount})` : ''}
+        </span>
       </button>
 
       <button
@@ -35,7 +37,7 @@ export default function BottomNav({
         className={`nav-btn ${activeScreen === 'ledger' ? 'nav-btn-active' : ''}`}
         onClick={() => onNavigate('ledger')}
       >
-        {labels.ledger}
+        <span className="nav-btn-text">{t('nav.ledger')}</span>
       </button>
     </nav>
   );

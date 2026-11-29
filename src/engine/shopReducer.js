@@ -350,9 +350,11 @@ export function executeIntent(intent, state) {
   }
 
   if (intent.type === 'CANCEL_PENDING') {
+    const wasUpiPending = state.pendingAction?.type === 'UPI_PAYMENT_PENDING';
     return {
       nextState: { ...state, pendingAction: null },
       reply: 'Cancelled. Draft kept.',
+      ...(wasUpiPending ? { switchScreen: 'bill' } : {}),
     };
   }
 
@@ -621,11 +623,46 @@ export function executeIntent(intent, state) {
     ]);
   }
 
+  if (intent.type === 'CONFIRM_UPI_PAYMENT') {
+    if (state.pendingAction?.type !== 'UPI_PAYMENT_PENDING') {
+      return {
+        nextState: state,
+        reply: 'No UPI payment is waiting.',
+      };
+    }
+    if (state.draftBill.length === 0) {
+      return {
+        nextState: { ...state, pendingAction: null },
+        reply: 'Draft bill is empty.',
+        switchScreen: 'bill',
+      };
+    }
+    const outcome = finalizeBillSale(state, 'upi');
+    return {
+      ...outcome,
+      switchScreen: 'bill',
+    };
+  }
+
   if (intent.type === 'SELECT_PAYMENT_MODE') {
     if (state.draftBill.length === 0) {
       return {
         nextState: { ...state, pendingAction: null },
         reply: 'Draft bill is empty.',
+      };
+    }
+    if (intent.mode === 'upi') {
+      const total = computeDraftTotal(state.draftBill);
+      return {
+        nextState: {
+          ...state,
+          pendingAction: {
+            type: 'UPI_PAYMENT_PENDING',
+            total,
+          },
+        },
+        reply: `UPI QR ready for ${formatRupees(total)} rupees. Waiting for payment.`,
+        switchScreen: 'upi',
       };
     }
     return finalizeBillSale(state, intent.mode);

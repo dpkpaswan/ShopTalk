@@ -7,6 +7,8 @@ export const LOW_STOCK_THRESHOLD = 5;
 export const LARGE_QTY_THRESHOLD = 50;
 export const LARGE_AMOUNT_THRESHOLD = 5000;
 export const OWNER_PHONE = '919999900000';
+export const DEMO_UPI_ID = 'shoptalk.demo@upi';
+export const DEFAULT_SHOP_NAME = 'ShopTalk Demo Shop';
 
 export const SEED_ITEMS = [
   {

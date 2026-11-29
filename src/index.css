@@ -37,6 +37,8 @@ select {
 
 button {
   cursor: pointer;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .app-shell {
@@ -46,6 +48,7 @@ button {
   display: flex;
   flex-direction: column;
   background-color: var(--coconut-cream);
+  overflow-x: hidden;
 }
 
 .app-header {
@@ -57,6 +60,7 @@ button {
 
 .header-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -64,6 +68,7 @@ button {
 
 .header-brand-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 10px;
 }
@@ -95,8 +100,11 @@ button {
 
 .header-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
+  max-width: 100%;
 }
 
 .header-lang-select {
@@ -107,6 +115,7 @@ button {
   padding: 6px 8px;
   font-size: 0.9rem;
   font-weight: 800;
+  max-width: 100%;
 }
 
 .header-settings-btn {
@@ -117,7 +126,8 @@ button {
   padding: 7px 11px;
   font-size: 0.9rem;
   font-weight: 900;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: center;
 }
 
 .header-settings-panel {
@@ -153,18 +163,20 @@ button {
 
 .settings-role-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
 .settings-role-btn {
   min-height: 40px;
+  padding: 6px 10px;
   border: 2px solid var(--leaf-green);
   border-radius: 10px;
   background-color: var(--coconut-cream);
   color: var(--leaf-green);
-  font-size: 0.96rem;
+  font-size: 0.94rem;
   font-weight: 800;
+  white-space: normal;
 }
 
 .settings-role-btn-active {
@@ -174,12 +186,14 @@ button {
 
 .settings-undo-btn {
   min-height: 40px;
+  padding: 6px 10px;
   border: 2px solid var(--chilli-red);
   border-radius: 10px;
   background-color: var(--coconut-cream);
   color: var(--chilli-red);
   font-size: 0.95rem;
   font-weight: 800;
+  white-space: normal;
 }
 
 .pause-select {
@@ -195,6 +209,7 @@ button {
 .app-main {
   flex: 1;
   padding: 14px;
+  padding-bottom: calc(65px + env(safe-area-inset-bottom, 0px) + 14px);
   overflow-y: auto;
 }
 
@@ -207,6 +222,7 @@ button {
 /* Summary Strip */
 .summary-strip {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -235,6 +251,8 @@ button {
   padding: 10px 12px;
   font-size: 0.95rem;
   font-weight: 800;
+  white-space: normal;
+  text-align: center;
 }
 
 /* Voice Bar */
@@ -252,6 +270,7 @@ button {
 
 .wispr-input {
   flex: 1;
+  min-width: 0;
   min-height: 88px;
   padding: 12px 14px;
   border: 4px solid var(--leaf-green);
@@ -271,18 +290,49 @@ button {
 .voice-btn-col {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 8px;
-  width: 82px;
+  width: 88px;
 }
 
 .mic-btn {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 72px;
+  min-height: 72px;
   border: 3px solid var(--leaf-green-dark);
-  border-radius: 12px;
-  background-color: var(--turmeric-yellow);
-  color: var(--leaf-green-dark);
+  border-radius: 50%;
+  background-color: var(--leaf-green);
+  color: var(--coconut-cream);
   font-size: 1.05rem;
   font-weight: 900;
+  padding: 6px;
+}
+
+.mic-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background-color: var(--coconut-cream);
+  color: var(--leaf-green-dark);
+  border-color: var(--leaf-green);
+}
+
+.mic-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.mic-label {
+  font-size: 0.72rem;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .mic-btn-active {
@@ -293,13 +343,16 @@ button {
 }
 
 .send-btn {
+  width: 100%;
   min-height: 36px;
+  padding: 4px 6px;
   border: none;
   border-radius: 10px;
   background-color: var(--leaf-green);
   color: var(--coconut-cream);
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 800;
+  white-space: normal;
 }
 
 @keyframes mic-pulse {
@@ -426,19 +479,21 @@ button {
 
 .prompt-btn-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 10px;
 }
 
 .big-choice-btn {
+  min-width: 0;
   min-height: 54px;
   padding: 10px 12px;
   border: none;
   border-radius: 12px;
   background-color: var(--leaf-green);
   color: var(--coconut-cream);
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 800;
+  white-space: normal;
 }
 
 .big-choice-warn {
@@ -461,12 +516,14 @@ button {
 /* Demo Mode & Demo Chat */
 .demo-btn {
   min-height: 52px;
+  padding: 10px 12px;
   border: 3px solid var(--leaf-green-dark);
   border-radius: 12px;
   background-color: var(--turmeric-yellow);
   color: var(--leaf-green-dark);
-  font-size: 1.08rem;
+  font-size: 1.04rem;
   font-weight: 900;
+  white-space: normal;
 }
 
 .demo-chat-card {
@@ -623,8 +680,10 @@ button {
 
 .bill-card-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
 }
 
 .section-heading {
@@ -632,6 +691,7 @@ button {
   font-size: 1.25rem;
   font-weight: 900;
   color: var(--leaf-green);
+  overflow-wrap: anywhere;
 }
 
 .bill-role-tag {
@@ -657,17 +717,22 @@ button {
 
 .bill-row {
   display: grid;
-  grid-template-columns: 1.4fr 1.3fr 0.7fr 0.8fr 36px;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.3fr) minmax(0, 0.7fr) minmax(0, 0.8fr) 36px;
   align-items: center;
   gap: 6px;
   padding: 8px 0;
   border-bottom: 2px solid var(--turmeric-yellow);
-  font-size: 0.98rem;
+  font-size: 0.95rem;
   font-weight: 700;
 }
 
+.bill-row > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .bill-head {
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   font-weight: 900;
   color: var(--leaf-green);
   border-bottom: 3px solid var(--leaf-green);
@@ -679,8 +744,9 @@ button {
 
 .bill-qty-cell {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .qty-step-btn {
@@ -728,28 +794,32 @@ button {
 
 .bill-footer-actions {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 10px;
 }
 
 .done-bill-btn {
   min-height: 52px;
+  padding: 8px 10px;
   border: none;
   border-radius: 12px;
   background-color: var(--leaf-green);
   color: var(--coconut-cream);
-  font-size: 1.12rem;
+  font-size: 1.04rem;
   font-weight: 900;
+  white-space: normal;
 }
 
 .undo-btn {
   min-height: 52px;
+  padding: 8px 10px;
   border: 3px solid var(--chilli-red);
   border-radius: 12px;
   background-color: var(--coconut-cream);
   color: var(--chilli-red);
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 900;
+  white-space: normal;
 }
 
 /* Ledger Screen */
@@ -761,14 +831,15 @@ button {
 
 .split-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
 .split-box {
+  min-width: 0;
   border: 2px solid var(--leaf-green);
   border-radius: 10px;
-  padding: 10px;
+  padding: 8px 6px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -779,13 +850,16 @@ button {
 }
 
 .split-label {
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .split-val {
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   font-weight: 900;
+  overflow-wrap: anywhere;
 }
 
 .ledger-subnote {
@@ -810,9 +884,15 @@ button {
 
 .customer-top-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
+}
+
+.customer-info {
+  min-width: 0;
+  flex: 1 1 140px;
 }
 
 .customer-name {
@@ -825,6 +905,7 @@ button {
 }
 
 .reminder-btn {
+  min-width: 0;
   min-height: 44px;
   padding: 8px 12px;
   border: none;
@@ -834,6 +915,7 @@ button {
   font-size: 0.9rem;
   font-weight: 800;
   text-align: center;
+  white-space: normal;
 }
 
 .reminder-btn:disabled,
@@ -847,21 +929,25 @@ button {
 
 .link-btn-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
 .link-action-btn {
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 42px;
+  min-height: 44px;
   padding: 8px 10px;
   border-radius: 10px;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 800;
   text-decoration: none;
   text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
 }
 
 .link-whatsapp-btn {
@@ -910,17 +996,19 @@ button {
 
 .stock-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
 .stock-chip {
+  min-width: 0;
   border: 2px solid var(--leaf-green);
   border-radius: 10px;
   padding: 8px 10px;
   display: flex;
   flex-direction: column;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
 }
 
 .stock-chip-low {
@@ -945,19 +1033,52 @@ button {
 
 /* Bottom Navigation */
 .bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: calc(65px + env(safe-area-inset-bottom, 0px));
   background-color: var(--leaf-green);
   border-top: 5px solid var(--turmeric-yellow);
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Hide bottom nav when text input is focused on small screens (phone keyboard) */
+@media (max-height: 600px) {
+  .app-shell:has(.wispr-input:focus) .bottom-nav {
+    display: none;
+  }
 }
 
 .nav-btn {
-  min-height: 58px;
+  height: 60px;
+  min-height: 60px;
+  max-height: 60px;
+  min-width: 0;
+  padding: 4px 6px;
   border: none;
   background-color: var(--leaf-green);
   color: var(--coconut-cream);
-  font-size: 1.08rem;
+  font-size: clamp(0.78rem, 3.2vw, 1.05rem);
   font-weight: 800;
+  line-height: 1.15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.nav-btn-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-width: 100%;
 }
 
 .nav-btn-active {
@@ -1000,32 +1121,38 @@ button {
 
 .landing-primary-btn {
   min-height: 52px;
+  padding: 10px 12px;
   border: none;
   border-radius: 12px;
   background-color: var(--leaf-green);
   color: var(--coconut-cream);
-  font-size: 1.08rem;
+  font-size: 1.04rem;
   font-weight: 900;
+  white-space: normal;
 }
 
 .landing-secondary-btn {
   min-height: 48px;
+  padding: 10px 12px;
   border: 3px solid var(--leaf-green);
   border-radius: 12px;
   background-color: var(--coconut-cream);
   color: var(--leaf-green);
-  font-size: 1.02rem;
+  font-size: 1rem;
   font-weight: 800;
+  white-space: normal;
 }
 
 .landing-demo-btn {
   min-height: 48px;
+  padding: 10px 12px;
   border: 3px solid var(--leaf-green-dark);
   border-radius: 12px;
   background-color: var(--turmeric-yellow);
   color: var(--leaf-green-dark);
-  font-size: 1.02rem;
+  font-size: 1rem;
   font-weight: 900;
+  white-space: normal;
 }
 
 .landing-profile-note {
@@ -1064,4 +1191,130 @@ button {
   grid-template-columns: 2fr 1fr;
   gap: 8px;
 }
+
+/* Demo UPI Payment Screen (Part K) */
+.upi-card {
+  border: 4px solid var(--leaf-green);
+  border-radius: 14px;
+  padding: 16px;
+  background-color: var(--coconut-cream);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.upi-demo-banner {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background-color: var(--chilli-red);
+  color: var(--coconut-cream);
+  font-size: 0.92rem;
+  font-weight: 900;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
+.upi-status-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.upi-status-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background-color: var(--turmeric-yellow);
+  color: var(--leaf-green-dark);
+  border: 2px solid var(--leaf-green-dark);
+  font-size: 0.92rem;
+  font-weight: 900;
+}
+
+.upi-amount-block {
+  text-align: center;
+}
+
+.upi-amount-label {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--leaf-green);
+}
+
+.upi-amount-value {
+  font-size: 2.2rem;
+  font-weight: 900;
+  color: var(--leaf-green-dark);
+  line-height: 1.1;
+}
+
+.upi-item-count {
+  margin-top: 2px;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.upi-qr-frame {
+  padding: 12px;
+  background-color: #ffffff;
+  border: 4px solid var(--leaf-green);
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.upi-meta-box {
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid var(--leaf-green);
+  border-radius: 10px;
+  background-color: var(--coconut-cream);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.upi-id-text {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.upi-link-code {
+  display: block;
+  font-size: 0.78rem;
+  word-break: break-all;
+  color: var(--leaf-green);
+  font-weight: 700;
+}
+
+.upi-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.upi-simulate-btn {
+  min-height: 54px;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 12px;
+  background-color: var(--leaf-green);
+  color: var(--coconut-cream);
+  font-size: 1.08rem;
+  font-weight: 900;
+}
+
+.upi-voice-hint {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+}
+
 

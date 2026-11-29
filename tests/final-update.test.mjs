@@ -2,9 +2,24 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { QRCodeSVG } from 'qrcode.react';
 import { DEMO_STEPS } from '../src/data/demoScript.js';
 import { buildReminderMessage, LANGUAGE_BY_CODE } from '../src/data/dictionaries.js';
-import { OWNER_PHONE, SEED_CUSTOMERS, SEED_ITEMS } from '../src/data/seedData.js';
+import {
+  DEFAULT_SHOP_NAME,
+  DEMO_UPI_ID,
+  OWNER_PHONE,
+  SEED_CUSTOMERS,
+  SEED_ITEMS,
+} from '../src/data/seedData.js';
+import {
+  setActiveLanguage,
+  SUPPORTED_TRANSLATION_LANGUAGES,
+  t,
+  TRANSLATIONS,
+} from '../src/data/translations.js';
 import { computeTodaySummary } from '../src/engine/askYourShop.js';
 import { parseUtterance } from '../src/engine/sentenceParser.js';
 import {
@@ -17,6 +32,7 @@ import {
 import {
   buildDailyReportMessage,
   buildSmsLink,
+  buildUpiPaymentLink,
   buildWhatsAppLink,
   canSendReminder,
 } from '../src/utils/links.js';
@@ -108,6 +124,7 @@ test('Part E: daily report counts 2 owner + 1 staff = 3, handles legacy bills, a
   s = runVoice(s, '1 kg sugar').nextState;
   s = runVoice(s, 'done').nextState;
   s = runVoice(s, 'upi').nextState;
+  s = runVoice(s, 'payment received').nextState;
 
   s = { ...s, role: 'staff' };
   s = runVoice(s, '1 Parle-G').nextState;
@@ -300,4 +317,265 @@ test('Part I: landing guest/demo paths, local profile in header, refresh persist
     if (prevWindow === undefined) delete globalThis.window;
     else globalThis.window = prevWindow;
   }
+});
+
+test('Part J: mic button has SVG icon, bottom-nav uses position:fixed, app-main has bottom padding', () => {
+  const root = process.cwd();
+
+  // 1. VoiceBar JSX contains SVG mic icon, aria-label, and "Speak" label
+  const voiceBar = fs.readFileSync(
+    path.join(root, 'src', 'components', 'VoiceBar.jsx'),
+    'utf8'
+  );
+  assert.match(voiceBar, /className="mic-icon"/, 'mic SVG icon class is present');
+  assert.match(voiceBar, /className="mic-label"/, 'mic label span is present');
+  assert.match(voiceBar, /Speak/, 'Speak label text is present');
+  assert.match(voiceBar, /aria-label=/, 'aria-label is present on mic button');
+  assert.match(voiceBar, /<svg[\s\S]*?viewBox/, 'SVG element is present');
+
+  // 2. CSS: .bottom-nav uses position: fixed
+  const css = fs.readFileSync(path.join(root, 'src', 'index.css'), 'utf8');
+  const bottomNavBlock = css.match(/\.bottom-nav\s*\{[^}]+\}/);
+  assert.ok(bottomNavBlock, '.bottom-nav CSS block exists');
+  assert.match(bottomNavBlock[0], /position:\s*fixed/, '.bottom-nav uses position: fixed');
+  assert.match(bottomNavBlock[0], /bottom:\s*0/, '.bottom-nav is pinned to bottom: 0');
+  assert.match(bottomNavBlock[0], /z-index/, '.bottom-nav has z-index');
+
+  // 3. CSS: .app-main has padding-bottom for the fixed bar
+  const appMainBlock = css.match(/\.app-main\s*\{[^}]+\}/);
+  assert.ok(appMainBlock, '.app-main CSS block exists');
+  assert.match(appMainBlock[0], /padding-bottom/, '.app-main has padding-bottom for nav clearance');
+
+  // 4. CSS: app uses 100dvh
+  assert.match(css, /100dvh/, 'CSS uses 100dvh for viewport height');
+
+  // 5. CSS: mic-btn is round (border-radius: 50%)
+  const micBtnBlock = css.match(/\.mic-btn\s*\{[^}]+\}/);
+  assert.ok(micBtnBlock, '.mic-btn CSS block exists');
+  assert.match(micBtnBlock[0], /border-radius:\s*50%/, '.mic-btn is round');
+  assert.match(micBtnBlock[0], /min-width:\s*72px/, '.mic-btn is at least 64px wide');
+
+  // 6. CSS: keyboard-open hides nav on small screens
+  assert.match(css, /wispr-input:focus[\s\S]*?\.bottom-nav/, 'bottom-nav hidden on input focus');
+});
+
+test('Part K: demo UPI QR link (am=170), not saved before payment, saved after payment received, cancel keeps draft, ledger UPI total increases', () => {
+  // 1. Seed fake UPI ID & QR link exact formatting
+  assert.equal(DEMO_UPI_ID, 'shoptalk.demo@upi');
+  const defaultQrLink = buildUpiPaymentLink(170);
+  assert.equal(
+    defaultQrLink,
+    `upi://pay?pa=${DEMO_UPI_ID}&pn=${encodeURIComponent(DEFAULT_SHOP_NAME)}&am=170&cu=INR`
+  );
+  assert.match(defaultQrLink, /\bam=170\b/);
+  assert.match(defaultQrLink, /\bcu=INR\b/);
+
+  const customQrLink = buildUpiPaymentLink(170, 'Sri Lakshmi Stores');
+  assert.equal(
+    customQrLink,
+    `upi://pay?pa=${DEMO_UPI_ID}&pn=Sri%20Lakshmi%20Stores&am=170&cu=INR`
+  );
+
+  // Offline QR SVG renders cleanly without internet
+  const qrSvgHtml = renderToStaticMarkup(
+    React.createElement(QRCodeSVG, { value: defaultQrLink, size: 208 })
+  );
+  assert.match(qrSvgHtml, /^<svg[\s\S]*<\/svg>$/);
+
+  // 2. Owner builds Rs 170 bill -> "done" -> "upi": NOT saved before simulated payment
+  let s = makeState({ role: 'owner', profile: { ownerName: 'Deepak', shopName: 'Sri Lakshmi Stores' } });
+  s = runVoice(s, '2 kg rice, 1 surf excel, 3 Parle-G').nextState;
+  assert.equal(computeDraftTotal(s.draftBill), 170);
+
+  let res = runVoice(s, 'done');
+  s = res.nextState;
+  assert.equal(s.pendingAction?.type, 'PAYMENT_CHOICE');
+
+  res = runVoice(s, 'upi');
+  s = res.nextState;
+  assert.equal(s.pendingAction?.type, 'UPI_PAYMENT_PENDING');
+  assert.equal(s.pendingAction?.total, 170);
+  assert.equal(res.switchScreen, 'upi');
+  assert.match(res.reply, /Waiting for payment/i);
+
+  // Before simulated payment: ledger empty, draft intact, stock untouched
+  assert.equal(s.ledger.length, 0);
+  assert.equal(s.draftBill.length, 3);
+  assert.equal(computeDraftTotal(s.draftBill), 170);
+  assert.equal(s.items.find((i) => i.id === 'rice').stock, 50);
+  assert.equal(s.items.find((i) => i.id === 'surf_excel').stock, 25);
+  assert.equal(s.items.find((i) => i.id === 'parle_g').stock, 40);
+  assert.equal(computeTodaySummary(s.ledger).upiTotal, 0);
+
+  // Unrelated text while waiting does NOT save the bill
+  const noiseRes = runVoice(s, 'hello');
+  assert.equal(noiseRes.nextState.ledger.length, 0);
+  assert.equal(noiseRes.nextState.pendingAction?.type, 'UPI_PAYMENT_PENDING');
+
+  // 3. Cancel saves nothing, keeps draft, returns to bill
+  const cancelRes = runVoice(s, 'cancel');
+  assert.equal(cancelRes.switchScreen, 'bill');
+  assert.equal(cancelRes.nextState.pendingAction, null);
+  assert.equal(cancelRes.nextState.ledger.length, 0);
+  assert.equal(cancelRes.nextState.draftBill.length, 3);
+  assert.equal(computeDraftTotal(cancelRes.nextState.draftBill), 170);
+  assert.equal(cancelRes.nextState.items.find((i) => i.id === 'rice').stock, 50);
+  assert.equal(computeTodaySummary(cancelRes.nextState.ledger).upiTotal, 0);
+
+  // 4. Re-enter UPI and confirm by typing "payment received"
+  s = runVoice(cancelRes.nextState, 'done').nextState;
+  s = runVoice(s, 'upi').nextState;
+  assert.equal(s.pendingAction?.type, 'UPI_PAYMENT_PENDING');
+  assert.equal(s.ledger.length, 0);
+
+  const paidRes = runVoice(s, 'payment received');
+  s = paidRes.nextState;
+  assert.equal(paidRes.switchScreen, 'bill');
+  assert.equal(s.pendingAction, null);
+  assert.equal(s.draftBill.length, 0);
+  assert.equal(s.ledger.length, 1);
+  assert.equal(s.ledger[0].paymentMode, 'upi');
+  assert.equal(s.ledger[0].createdByRole, 'owner');
+  assert.equal(s.ledger[0].total, 170);
+  assert.equal(s.items.find((i) => i.id === 'rice').stock, 48);
+  assert.equal(s.items.find((i) => i.id === 'surf_excel').stock, 24);
+  assert.equal(s.items.find((i) => i.id === 'parle_g').stock, 37);
+  assert.equal(computeTodaySummary(s.ledger).upiTotal, 170);
+
+  // 5. Counter Staff can also accept UPI via "Simulate customer payment" button (CONFIRM_UPI_PAYMENT)
+  s = { ...s, role: 'staff' };
+  s = runVoice(s, '1 kg sugar').nextState; // Rs 45
+  s = runVoice(s, 'done').nextState;
+  s = runVoice(s, 'upi').nextState;
+  assert.equal(s.ledger.length, 1); // Still not saved yet
+
+  const staffPaidRes = executeIntent({ type: 'CONFIRM_UPI_PAYMENT' }, s);
+  s = staffPaidRes.nextState;
+  assert.equal(s.ledger.length, 2);
+  assert.equal(s.ledger[0].paymentMode, 'upi');
+  assert.equal(s.ledger[0].createdByRole, 'staff');
+  assert.equal(s.ledger[0].total, 45);
+  assert.equal(computeTodaySummary(s.ledger).upiTotal, 215); // 170 + 45
+
+  // 6. UI component strings & offline single QR dependency check
+  const root = process.cwd();
+  const upiScreen = fs.readFileSync(
+    path.join(root, 'src', 'components', 'UpiPaymentScreen.jsx'),
+    'utf8'
+  );
+  assert.match(upiScreen, /DEMO PAYMENT: simulated, no real money/);
+  assert.match(upiScreen, /Waiting for payment/);
+  assert.match(upiScreen, /Simulate customer payment/);
+  assert.match(upiScreen, /Cancel/);
+  assert.match(upiScreen, /QRCodeSVG/);
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.deepEqual(Object.keys(pkg.dependencies).sort(), [
+    'qrcode.react',
+    'react',
+    'react-dom',
+  ]);
+});
+
+test('Part L: translations switch Ledger headings across 6 languages, fall back to English, cover all UI keys, and never show raw keys', () => {
+  const root = process.cwd();
+
+  // 1. Switching active language changes Ledger heading text immediately via t()
+  try {
+    setActiveLanguage('en');
+    assert.equal(t('ledger.dailyReport'), 'Daily Report');
+    assert.equal(t('ledger.customerDues'), 'Customer Udhaar Dues');
+    assert.equal(t('ledger.savedTransactions'), 'Saved Transactions');
+
+    setActiveLanguage('hi');
+    assert.equal(t('ledger.dailyReport'), 'दैनिक रिपोर्ट');
+    assert.equal(t('ledger.customerDues'), 'ग्राहक उधार बाकी');
+    assert.equal(t('ledger.savedTransactions'), 'सहेजे गए लेन-देन');
+
+    setActiveLanguage('ta');
+    assert.equal(t('ledger.dailyReport'), 'தினசரி அறிக்கை');
+    assert.equal(t('ledger.customerDues'), 'வாடிக்கையாளர் கடன் பாக்கி');
+
+    setActiveLanguage('te');
+    assert.equal(t('ledger.dailyReport'), 'రోజువారీ నివేదిక');
+    assert.equal(t('ledger.customerDues'), 'కస్టమర్ బాకీ వివరాలు');
+
+    setActiveLanguage('kn');
+    assert.equal(t('ledger.dailyReport'), 'ದೈನಂದಿನ ವರದಿ');
+
+    setActiveLanguage('ml');
+    assert.equal(t('ledger.dailyReport'), 'ദിവസേനയുള്ള റിപ്പോർട്ട്');
+
+    // 2. Customer names, numbers, and brand name ShopTalk are preserved
+    setActiveLanguage('te');
+    assert.equal(t('ledger.sendReminderTo', { name: 'Dhruv' }), 'Dhruv కు రిమైండర్ పంపండి');
+    assert.match(t('home.replying'), /ShopTalk/);
+    assert.equal(t('home.draftPill', { count: 3 }), 'డ్రాఫ్ట్: 3 వస్తువులు');
+
+    // 3. Missing key in a non-English language falls back to English
+    TRANSLATIONS.en['__test.englishOnlyKey'] = 'Sample English Label';
+    try {
+      setActiveLanguage('ta');
+      assert.equal(t('__test.englishOnlyKey'), 'Sample English Label');
+    } finally {
+      delete TRANSLATIONS.en['__test.englishOnlyKey'];
+    }
+
+    // Unknown key never renders raw dot/camel key
+    setActiveLanguage('ml');
+    const unknownRendered = t('nonexistent.customWidgetTitle');
+    assert.notEqual(unknownRendered, 'nonexistent.customWidgetTitle');
+    assert.equal(unknownRendered, 'Custom Widget Title');
+  } finally {
+    setActiveLanguage('en');
+  }
+
+  // 4. Every English key exists across all 6 languages & never resolves to raw key
+  const englishKeys = Object.keys(TRANSLATIONS.en);
+  assert.ok(englishKeys.length >= 60);
+  for (const lang of SUPPORTED_TRANSLATION_LANGUAGES) {
+    assert.ok(TRANSLATIONS[lang], `Missing language table: ${lang}`);
+    for (const key of englishKeys) {
+      const val = TRANSLATIONS[lang][key];
+      assert.equal(typeof val, 'string', `Missing ${key} in ${lang}`);
+      assert.ok(val.trim().length > 0, `Empty ${key} in ${lang}`);
+      const rendered = t(key, lang);
+      assert.notEqual(rendered, key, `Key ${key} rendered as raw key in ${lang}`);
+    }
+  }
+
+  // 5. Every t('...') key referenced in all JSX files exists in TRANSLATIONS.en & has all 6 translations
+  const jsxFiles = [
+    path.join(root, 'src', 'App.jsx'),
+    ...fs
+      .readdirSync(path.join(root, 'src', 'components'))
+      .filter((f) => f.endsWith('.jsx'))
+      .map((f) => path.join(root, 'src', 'components', f)),
+  ];
+  const referencedKeys = new Set();
+  for (const filePath of jsxFiles) {
+    const content = fs.readFileSync(filePath, 'utf8');
+    for (const match of content.matchAll(/\bt\(\s*['"]([^'"]+)['"]/g)) {
+      referencedKeys.add(match[1]);
+    }
+  }
+  assert.ok(referencedKeys.size >= 40, 'JSX components must use t() keys');
+  for (const key of referencedKeys) {
+    assert.ok(
+      Object.prototype.hasOwnProperty.call(TRANSLATIONS.en, key),
+      `JSX key "${key}" missing from TRANSLATIONS.en`
+    );
+    for (const lang of SUPPORTED_TRANSLATION_LANGUAGES) {
+      assert.ok(
+        Object.prototype.hasOwnProperty.call(TRANSLATIONS[lang], key),
+        `JSX key "${key}" missing from TRANSLATIONS.${lang}`
+      );
+    }
+  }
+
+  // 6. CSS wrapping & fixed equal height bottom bar on 360px phone
+  const css = fs.readFileSync(path.join(root, 'src', 'index.css'), 'utf8');
+  assert.match(css, /\.nav-btn\s*\{[^}]*height:\s*60px/);
+  assert.match(css, /\.split-grid\s*\{[^}]*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /overflow-wrap:\s*anywhere/);
 });

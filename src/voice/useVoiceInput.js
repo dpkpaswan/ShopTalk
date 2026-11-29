@@ -161,7 +161,7 @@ export function useVoiceInput({
 
   const refocusInput = useCallback(() => {
     if (!mountedRef.current) return;
-    if (activeScreen === 'home' || activeScreen === 'bill') {
+    if (activeScreen === 'home' || activeScreen === 'bill' || activeScreen === 'upi') {
       setTimeout(() => {
         if (mountedRef.current) {
           inputRef.current?.focus();

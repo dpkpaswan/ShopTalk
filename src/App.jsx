@@ -4,8 +4,10 @@ import BottomNav from './components/BottomNav.jsx';
 import HomeScreen from './components/HomeScreen.jsx';
 import LandingScreen from './components/LandingScreen.jsx';
 import LedgerScreen from './components/LedgerScreen.jsx';
+import UpiPaymentScreen from './components/UpiPaymentScreen.jsx';
 import { DEMO_STEPS } from './data/demoScript.js';
-import { buildReminderMessage, LANGUAGES, UI_LABELS } from './data/dictionaries.js';
+import { buildReminderMessage, LANGUAGES } from './data/dictionaries.js';
+import { setActiveLanguage, t } from './data/translations.js';
 import { isGeminiEnabled, normalizeWithGemini } from './engine/geminiFallback.js';
 import { parseUtterance } from './engine/sentenceParser.js';
 import {
@@ -42,7 +44,7 @@ export default function App() {
   const demoAutoTimerRef = useRef(null);
   const demoAutoPlayRef = useRef(false);
   const geminiEnabled = isGeminiEnabled();
-  const labels = UI_LABELS[state.language] || UI_LABELS.en;
+  setActiveLanguage(state.language);
 
   useEffect(() => {
     saveState(state);
@@ -135,7 +137,7 @@ export default function App() {
       stateRef.current = updated;
       return updated;
     });
-    if (nextRole !== 'owner' && activeScreen === 'ledger') {
+    if ((nextRole !== 'owner' && activeScreen === 'ledger') || activeScreen === 'upi') {
       setActiveScreen('home');
     }
     presentReply(
@@ -146,6 +148,7 @@ export default function App() {
   };
 
   const handleLanguageChange = (nextLang) => {
+    setActiveLanguage(nextLang);
     setState((prev) => {
       let nextReminder = prev.lastReminder;
       if (nextReminder) {
@@ -196,6 +199,33 @@ export default function App() {
     stateRef.current = outcome.nextState;
     setState(outcome.nextState);
     presentReply(outcome.reply, outcome.nextState.language);
+    if (outcome.switchScreen) {
+      setActiveScreen(outcome.switchScreen);
+    }
+    voice.refocusInput();
+  };
+
+  const handleSimulateUpiPayment = () => {
+    const outcome = executeIntent(
+      { type: 'CONFIRM_UPI_PAYMENT' },
+      stateRef.current
+    );
+    stateRef.current = outcome.nextState;
+    setState(outcome.nextState);
+    presentReply(outcome.reply, outcome.nextState.language);
+    setActiveScreen(outcome.switchScreen || 'bill');
+    voice.refocusInput();
+  };
+
+  const handleCancelUpiPayment = () => {
+    const outcome = executeIntent(
+      { type: 'CANCEL_PENDING' },
+      stateRef.current
+    );
+    stateRef.current = outcome.nextState;
+    setState(outcome.nextState);
+    presentReply(outcome.reply, outcome.nextState.language);
+    setActiveScreen(outcome.switchScreen || 'bill');
     voice.refocusInput();
   };
 
@@ -414,7 +444,7 @@ export default function App() {
       className="app-shell"
       onClick={(e) => {
         if (
-          (activeScreen === 'home' || activeScreen === 'bill') &&
+          (activeScreen === 'home' || activeScreen === 'bill' || activeScreen === 'upi') &&
           e.target.tagName !== 'BUTTON' &&
           e.target.tagName !== 'TEXTAREA' &&
           e.target.tagName !== 'SELECT' &&
@@ -437,7 +467,7 @@ export default function App() {
                 onClick={handleReturnToLanding}
                 aria-label="Return to welcome page"
               >
-                Home
+                {t('nav.home')}
               </button>
             </div>
             {state.profile?.shopName ? (
@@ -446,7 +476,7 @@ export default function App() {
                 {state.profile.ownerName ? ` · ${state.profile.ownerName}` : ''}
               </p>
             ) : (
-              <p className="brand-tagline">Speak your bills. Track your udhaar.</p>
+              <p className="brand-tagline">{t('header.tagline')}</p>
             )}
           </div>
 
@@ -474,7 +504,7 @@ export default function App() {
                 voice.refocusInput();
               }}
             >
-              {state.role === 'owner' ? labels.owner : labels.staff} ▾
+              {state.role === 'owner' ? t('role.owner') : t('role.staff')} ▾
             </button>
           </div>
         </div>
@@ -482,7 +512,7 @@ export default function App() {
         {settingsOpen && (
           <div className="header-settings-panel" aria-label="Settings">
             <div className="settings-group">
-              <span className="settings-label">Role:</span>
+              <span className="settings-label">{t('settings.role')}</span>
               <div className="settings-role-row">
                 <button
                   type="button"
@@ -491,7 +521,7 @@ export default function App() {
                   }`}
                   onClick={() => handleRoleChange('owner')}
                 >
-                  {labels.owner}
+                  {t('role.owner')}
                 </button>
                 <button
                   type="button"
@@ -500,14 +530,14 @@ export default function App() {
                   }`}
                   onClick={() => handleRoleChange('staff')}
                 >
-                  {labels.staff}
+                  {t('role.staff')}
                 </button>
               </div>
             </div>
 
             <div className="settings-row">
               <label htmlFor="header-pause-select" className="settings-label">
-                Auto-send pause:
+                {t('settings.autoSendPause')}
               </label>
               <select
                 id="header-pause-select"
@@ -517,7 +547,7 @@ export default function App() {
               >
                 {AUTO_SUBMIT_OPTIONS.map((opt) => (
                   <option key={opt.ms} value={opt.ms}>
-                    {opt.label}
+                    {opt.ms === 0 ? t('settings.manualPause') : opt.label}
                   </option>
                 ))}
               </select>
@@ -532,7 +562,7 @@ export default function App() {
                 voice.refocusInput();
               }}
             >
-              {labels.undo} Last Action
+              {t('settings.undoLastAction')}
             </button>
           </div>
         )}
@@ -554,6 +584,8 @@ export default function App() {
             }}
             onPickCandidate={handlePickCandidate}
             onSelectPayment={handleSelectPayment}
+            onOpenUpi={() => setActiveScreen('upi')}
+            onSimulateUpiPayment={handleSimulateUpiPayment}
             onStartDemo={handleStartDemo}
             onNextDemoStep={handleNextDemoStep}
             onToggleDemoAutoPlay={handleToggleDemoAutoPlay}
@@ -562,7 +594,9 @@ export default function App() {
           />
         )}
 
-        {activeScreen === 'bill' && (
+        {(activeScreen === 'bill' ||
+          (activeScreen === 'upi' &&
+            state.pendingAction?.type !== 'UPI_PAYMENT_PENDING')) && (
           <BillScreen
             state={state}
             voice={voice}
@@ -576,8 +610,24 @@ export default function App() {
             }}
             onPickCandidate={handlePickCandidate}
             onSelectPayment={handleSelectPayment}
+            onOpenUpi={() => setActiveScreen('upi')}
+            onSimulateUpiPayment={handleSimulateUpiPayment}
           />
         )}
+
+        {activeScreen === 'upi' &&
+          state.pendingAction?.type === 'UPI_PAYMENT_PENDING' && (
+            <UpiPaymentScreen
+              state={state}
+              voice={voice}
+              recognisedText={recognisedText}
+              replyText={replyText}
+              localizedReply={localizedReply}
+              geminiEnabled={geminiEnabled}
+              onSimulatePayment={handleSimulateUpiPayment}
+              onCancel={handleCancelUpiPayment}
+            />
+          )}
 
         {activeScreen === 'ledger' && state.role === 'owner' && (
           <LedgerScreen
