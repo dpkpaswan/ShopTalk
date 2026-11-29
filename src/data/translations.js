@@ -44,6 +44,7 @@ export const TRANSLATIONS = {
     'bill.heading': 'Draft Bill',
     'bill.empty':
       'No items in draft yet. Speak or type items above (e.g. "2 kg rice, 1 surf excel, 3 Parle-G").',
+    'bill.trySaying': 'Try saying or typing:',
     'bill.colItem': 'Item',
     'bill.colQty': 'Qty',
     'bill.colRate': 'Rate',
@@ -147,6 +148,7 @@ export const TRANSLATIONS = {
     'bill.heading': 'ड्राफ्ट बिल',
     'bill.empty':
       'अभी बिल खाली है। ऊपर बोलें या लिखें (जैसे "2 kg rice, 1 surf excel, 3 Parle-G")।',
+    'bill.trySaying': 'बोलकर या लिखकर आज़माएं:',
     'bill.colItem': 'सामान',
     'bill.colQty': 'मात्रा',
     'bill.colRate': 'दर',
@@ -249,6 +251,7 @@ export const TRANSLATIONS = {
     'bill.heading': 'வரைவு பில்',
     'bill.empty':
       'பில் காலியாக உள்ளது. மேலே பேசவும் அல்லது தட்டச்சு செய்யவும் (எ.கா. "2 kg rice, 1 surf excel, 3 Parle-G").',
+    'bill.trySaying': 'சொல்லி அல்லது தட்டச்சு செய்து பாருங்கள்:',
     'bill.colItem': 'பொருள்',
     'bill.colQty': 'அளவு',
     'bill.colRate': 'விலை',
@@ -350,6 +353,7 @@ export const TRANSLATIONS = {
     'bill.heading': 'డ్రాఫ్ట్ బిల్',
     'bill.empty':
       'డ్రాఫ్ట్ బిల్ ఇంకా ఖాళీగా ఉంది. పైన మాట్లాడండి లేదా టైప్ చేయండి (ఉదా. "2 kg rice, 1 surf excel, 3 Parle-G").',
+    'bill.trySaying': 'మాట్లాడి లేదా టైప్ చేసి చూడండి:',
     'bill.colItem': 'వస్తువు',
     'bill.colQty': 'పరిమాణం',
     'bill.colRate': 'ధర',
@@ -451,6 +455,7 @@ export const TRANSLATIONS = {
     'bill.heading': 'ಡ್ರಾಫ್ಟ್ ಬಿಲ್',
     'bill.empty':
       'ಡ್ರಾಫ್ಟ್ ಬಿಲ್ ಖಾಲಿ ಇದೆ. ಮೇಲೆ ಮಾತನಾಡಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ (ಉದಾ. "2 kg rice, 1 surf excel, 3 Parle-G").',
+    'bill.trySaying': 'ಹೇಳಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ ನೋಡಿ:',
     'bill.colItem': 'ವಸ್ತು',
     'bill.colQty': 'ಪ್ರಮಾಣ',
     'bill.colRate': 'ದರ',
@@ -552,6 +557,7 @@ export const TRANSLATIONS = {
     'bill.heading': 'ഡ്രാഫ്റ്റ് ബിൽ',
     'bill.empty':
       'ബിൽ ഇതുവരെ ഒഴിഞ്ഞിരിക്കുകയാണ്. മുകളിൽ സംസാരിക്കുകയോ ടൈപ്പ് ചെയ്യുകയോ ചെയ്യുക (ഉദാ. "2 kg rice, 1 surf excel, 3 Parle-G").',
+    'bill.trySaying': 'പറഞ്ഞോ ടൈപ്പ് ചെയ്തോ നോക്കൂ:',
     'bill.colItem': 'സാധനം',
     'bill.colQty': 'അളവ്',
     'bill.colRate': 'വില',

@@ -2,7 +2,7 @@ import { t } from '../data/translations.js';
 import { formatRupees } from '../engine/askYourShop.js';
 import { computeDraftTotal } from '../engine/shopReducer.js';
 import PendingPrompt from './PendingPrompt.jsx';
-import VoiceBar from './VoiceBar.jsx';
+import VoiceBar, { MicButton } from './VoiceBar.jsx';
 
 /**
  * Live Draft Bill screen showing items, quantities, rates, line totals, grand total,
@@ -22,6 +22,7 @@ export default function BillScreen({
   onSimulateUpiPayment,
 }) {
   const grandTotal = computeDraftTotal(state.draftBill);
+  const isEmpty = state.draftBill.length === 0;
 
   return (
     <div className="screen-content">
@@ -33,6 +34,7 @@ export default function BillScreen({
         localizedReply={localizedReply}
         geminiEnabled={geminiEnabled}
         onClearError={voice.clearSpeechError}
+        hideMicBelow={isEmpty}
       />
 
       <PendingPrompt
@@ -54,8 +56,20 @@ export default function BillScreen({
           </span>
         </div>
 
-        {state.draftBill.length === 0 ? (
-          <p className="empty-text">{t('bill.empty')}</p>
+        {isEmpty ? (
+          <div className="bill-empty-state">
+            <p className="empty-text">{t('bill.empty')}</p>
+            <div className="bill-examples-block">
+              <div className="bill-examples-title">{t('bill.trySaying')}</div>
+              <ul className="bill-examples-list">
+                <li className="bill-example-chip">2 kg rice, 1 surf excel, 3 Parle-G</li>
+                <li className="bill-example-chip">{"Put on Deepak's account"}</li>
+              </ul>
+            </div>
+            <div className="voice-mic-row">
+              <MicButton voice={voice} />
+            </div>
+          </div>
         ) : (
           <>
             <div className="bill-table" role="table" aria-label="Bill line items">

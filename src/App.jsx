@@ -457,56 +457,53 @@ export default function App() {
       }}
     >
       <header className="app-header">
-        <div className="header-top">
-          <div>
-            <div className="header-brand-row">
-              <h1 className="brand-title">ShopTalk</h1>
-              <button
-                type="button"
-                className="header-home-link"
-                onClick={handleReturnToLanding}
-                aria-label="Return to welcome page"
-              >
-                {t('nav.home')}
-              </button>
-            </div>
-            {state.profile?.shopName ? (
-              <p className="brand-tagline">
-                {state.profile.shopName}
-                {state.profile.ownerName ? ` · ${state.profile.ownerName}` : ''}
-              </p>
-            ) : (
-              <p className="brand-tagline">{t('header.tagline')}</p>
-            )}
-          </div>
+        <div className="header-brand-block">
+          <h1 className="brand-title">ShopTalk</h1>
+          {state.profile?.shopName ? (
+            <p className="brand-tagline">
+              {state.profile.shopName}
+              {state.profile.ownerName ? ` · ${state.profile.ownerName}` : ''}
+            </p>
+          ) : (
+            <p className="brand-tagline">{t('header.tagline')}</p>
+          )}
+        </div>
 
-          <div className="header-controls">
-            <select
-              aria-label="Language"
-              className="header-lang-select"
-              value={state.language}
-              onChange={(e) => handleLanguageChange(e.target.value)}
-            >
-              {LANGUAGES.map((lang) => (
-                <option key={lang.code} value={lang.code}>
-                  {lang.label}
-                </option>
-              ))}
-            </select>
+        <div className="header-controls">
+          <button
+            type="button"
+            className="header-home-link"
+            onClick={handleReturnToLanding}
+            aria-label="Return to welcome page"
+          >
+            {t('nav.home')}
+          </button>
 
-            <button
-              type="button"
-              className="header-settings-btn"
-              aria-expanded={settingsOpen}
-              aria-label="Role and voice settings"
-              onClick={() => {
-                setSettingsOpen((open) => !open);
-                voice.refocusInput();
-              }}
-            >
-              {state.role === 'owner' ? t('role.owner') : t('role.staff')} ▾
-            </button>
-          </div>
+          <select
+            aria-label="Language"
+            className="header-lang-select"
+            value={state.language}
+            onChange={(e) => handleLanguageChange(e.target.value)}
+          >
+            {LANGUAGES.map((lang) => (
+              <option key={lang.code} value={lang.code}>
+                {lang.label}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            className="header-settings-btn"
+            aria-expanded={settingsOpen}
+            aria-label="Role and voice settings"
+            onClick={() => {
+              setSettingsOpen((open) => !open);
+              voice.refocusInput();
+            }}
+          >
+            {state.role === 'owner' ? t('role.owner') : t('role.staff')} ▾
+          </button>
         </div>
 
         {settingsOpen && (

@@ -19,31 +19,39 @@ body {
   background-color: var(--coconut-cream);
   color: var(--leaf-green-dark);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 #root {
   min-height: 100dvh;
+  width: 100%;
   display: flex;
   justify-content: center;
+  overflow-x: hidden;
 }
 
 button,
 textarea,
+input,
 select {
   font-family: inherit;
+  font-size: 1rem;
 }
 
 button {
   cursor: pointer;
+  min-height: 48px;
   max-width: 100%;
   overflow-wrap: anywhere;
 }
 
 .app-shell {
   width: 100%;
-  max-width: 560px;
+  max-width: 480px;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -58,75 +66,98 @@ button {
   border-bottom: 5px solid var(--turmeric-yellow);
 }
 
+.header-brand-block {
+  min-width: 0;
+}
+
 .header-top {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
 
-.header-brand-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 10px;
+.header-top > div {
+  min-width: 0;
+  flex: 1;
 }
 
 .header-home-link {
-  background: none;
-  border: none;
-  padding: 0;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 12px;
+  border: 2px solid var(--turmeric-yellow);
+  border-radius: 10px;
+  background-color: var(--leaf-green-dark);
   color: var(--turmeric-yellow);
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .brand-title {
   margin: 0;
-  font-size: 1.75rem;
+  font-size: 1.7rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 
 .brand-tagline {
   margin: 2px 0 0;
-  font-size: 0.92rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--turmeric-yellow);
 }
 
 .header-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
   max-width: 100%;
 }
 
 .header-lang-select {
+  min-height: 48px;
+  height: 48px;
+  width: 100%;
+  min-width: 0;
   border: 2px solid var(--turmeric-yellow);
   border-radius: 10px;
   background-color: var(--coconut-cream);
   color: var(--leaf-green-dark);
-  padding: 6px 8px;
-  font-size: 0.9rem;
+  padding: 0 8px;
+  font-size: 16px;
   font-weight: 800;
   max-width: 100%;
+  white-space: nowrap;
+}
+
+.header-top .header-lang-select {
+  width: auto;
+  flex: 0 0 auto;
 }
 
 .header-settings-btn {
+  min-height: 48px;
+  width: 100%;
+  min-width: 0;
   border: none;
   border-radius: 10px;
   background-color: var(--turmeric-yellow);
   color: var(--leaf-green-dark);
-  padding: 7px 11px;
+  padding: 0 10px;
   font-size: 0.9rem;
   font-weight: 900;
-  white-space: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-align: center;
 }
 
@@ -168,13 +199,13 @@ button {
 }
 
 .settings-role-btn {
-  min-height: 40px;
-  padding: 6px 10px;
+  min-height: 48px;
+  padding: 8px 10px;
   border: 2px solid var(--leaf-green);
   border-radius: 10px;
   background-color: var(--coconut-cream);
   color: var(--leaf-green);
-  font-size: 0.94rem;
+  font-size: 1rem;
   font-weight: 800;
   white-space: normal;
 }
@@ -185,24 +216,25 @@ button {
 }
 
 .settings-undo-btn {
-  min-height: 40px;
-  padding: 6px 10px;
+  min-height: 48px;
+  padding: 8px 10px;
   border: 2px solid var(--chilli-red);
   border-radius: 10px;
   background-color: var(--coconut-cream);
   color: var(--chilli-red);
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 800;
   white-space: normal;
 }
 
 .pause-select {
+  min-height: 48px;
   border: 2px solid var(--leaf-green);
   border-radius: 8px;
   background-color: var(--coconut-cream);
   color: var(--leaf-green-dark);
-  padding: 5px 8px;
-  font-size: 0.92rem;
+  padding: 6px 10px;
+  font-size: 16px;
   font-weight: 800;
 }
 
@@ -271,13 +303,13 @@ button {
 .wispr-input {
   flex: 1;
   min-width: 0;
-  min-height: 88px;
+  min-height: 80px;
   padding: 12px 14px;
   border: 4px solid var(--leaf-green);
   border-radius: 14px;
   background-color: var(--coconut-cream);
   color: var(--leaf-green-dark);
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   font-weight: 700;
   resize: none;
 }
@@ -287,21 +319,20 @@ button {
   outline-offset: 2px;
 }
 
-.voice-btn-col {
+.voice-mic-row {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  width: 88px;
+  justify-content: center;
+  padding: 4px 0;
 }
 
 .mic-btn {
-  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
+  width: 80px;
+  height: 80px;
   min-width: 72px;
   min-height: 72px;
   border: 3px solid var(--leaf-green-dark);
@@ -322,8 +353,8 @@ button {
 }
 
 .mic-icon {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   flex-shrink: 0;
 }
 
@@ -343,15 +374,16 @@ button {
 }
 
 .send-btn {
-  width: 100%;
-  min-height: 36px;
-  padding: 4px 6px;
+  width: 68px;
+  flex-shrink: 0;
+  min-height: 48px;
+  padding: 8px 10px;
   border: none;
-  border-radius: 10px;
+  border-radius: 12px;
   background-color: var(--leaf-green);
   color: var(--coconut-cream);
-  font-size: 0.95rem;
-  font-weight: 800;
+  font-size: 1rem;
+  font-weight: 900;
   white-space: normal;
 }
 
@@ -400,6 +432,7 @@ button {
 }
 
 .retry-btn {
+  min-height: 48px;
   background-color: var(--chilli-red);
   color: var(--coconut-cream);
   border: none;
@@ -503,7 +536,7 @@ button {
 }
 
 .cancel-choice-btn {
-  min-height: 46px;
+  min-height: 48px;
   padding: 8px 12px;
   border: 2px solid var(--chilli-red);
   border-radius: 10px;
@@ -557,12 +590,13 @@ button {
 }
 
 .demo-auto-btn {
+  min-height: 48px;
   border: 2px solid var(--turmeric-yellow);
   border-radius: 8px;
-  padding: 5px 10px;
+  padding: 6px 10px;
   background-color: var(--coconut-cream);
   color: var(--leaf-green-dark);
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   font-weight: 800;
 }
 
@@ -572,12 +606,13 @@ button {
 }
 
 .demo-stop-btn {
+  min-height: 48px;
   border: none;
   border-radius: 8px;
-  padding: 6px 10px;
+  padding: 6px 12px;
   background-color: var(--chilli-red);
   color: var(--coconut-cream);
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   font-weight: 800;
 }
 
@@ -652,7 +687,7 @@ button {
 
 .demo-next-btn {
   width: 100%;
-  min-height: 46px;
+  min-height: 48px;
   border: none;
   border-radius: 10px;
   background-color: var(--turmeric-yellow);
@@ -705,8 +740,49 @@ button {
 
 .empty-text {
   margin: 0;
-  font-size: 1.02rem;
+  font-size: 1rem;
   font-weight: 600;
+}
+
+.bill-empty-state {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bill-examples-block {
+  border: 2px dashed var(--leaf-green);
+  border-radius: 12px;
+  padding: 12px;
+  background-color: var(--coconut-cream);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bill-examples-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--leaf-green);
+}
+
+.bill-examples-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bill-example-chip {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: var(--turmeric-yellow);
+  color: var(--leaf-green-dark);
+  font-size: 1rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
 }
 
 .bill-table {
@@ -717,9 +793,9 @@ button {
 
 .bill-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.3fr) minmax(0, 0.7fr) minmax(0, 0.8fr) 36px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.35fr) minmax(0, 0.7fr) minmax(0, 0.8fr) 36px;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   padding: 8px 0;
   border-bottom: 2px solid var(--turmeric-yellow);
   font-size: 0.95rem;
@@ -750,15 +826,15 @@ button {
 }
 
 .qty-step-btn {
-  width: 28px;
-  height: 28px;
+  min-width: 34px;
+  min-height: 48px;
   border: 2px solid var(--leaf-green);
-  border-radius: 6px;
+  border-radius: 8px;
   background-color: var(--coconut-cream);
   color: var(--leaf-green);
   font-size: 1.05rem;
   font-weight: 900;
-  padding: 0;
+  padding: 0 6px;
 }
 
 .bill-line-total {
@@ -766,8 +842,8 @@ button {
 }
 
 .remove-line-btn {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  min-height: 48px;
   border: none;
   border-radius: 8px;
   background-color: var(--chilli-red);
@@ -906,13 +982,13 @@ button {
 
 .reminder-btn {
   min-width: 0;
-  min-height: 44px;
+  min-height: 48px;
   padding: 8px 12px;
   border: none;
   border-radius: 10px;
   background-color: var(--leaf-green);
   color: var(--coconut-cream);
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   font-weight: 800;
   text-align: center;
   white-space: normal;
@@ -938,16 +1014,16 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
+  min-height: 48px;
   padding: 8px 10px;
   border-radius: 10px;
-  font-size: 0.88rem;
+  font-size: 0.95rem;
   font-weight: 800;
   text-decoration: none;
   text-align: center;
   white-space: normal;
   overflow-wrap: anywhere;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .link-whatsapp-btn {
@@ -1037,6 +1113,7 @@ button {
   bottom: 0;
   left: 0;
   right: 0;
+  width: 100%;
   z-index: 100;
   height: calc(65px + env(safe-area-inset-bottom, 0px));
   background-color: var(--leaf-green);
@@ -1047,7 +1124,7 @@ button {
 }
 
 /* Hide bottom nav when text input is focused on small screens (phone keyboard) */
-@media (max-height: 600px) {
+@media (max-height: 640px) {
   .app-shell:has(.wispr-input:focus) .bottom-nav {
     display: none;
   }
@@ -1175,20 +1252,20 @@ button {
 }
 
 .profile-input {
-  min-height: 44px;
-  padding: 8px 12px;
+  min-height: 48px;
+  padding: 10px 12px;
   border: 2px solid var(--leaf-green);
   border-radius: 10px;
   background-color: var(--coconut-cream);
   color: var(--leaf-green-dark);
-  font-size: 1rem;
+  font-size: 16px;
   font-weight: 700;
   font-family: inherit;
 }
 
 .profile-btn-row {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -1312,9 +1389,47 @@ button {
 
 .upi-voice-hint {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   font-weight: 700;
   text-align: center;
 }
+
+/* Mobile Layout (Part M): full-width 100% under 600px, no horizontal scroll */
+@media (max-width: 600px) {
+  #root {
+    display: block;
+    width: 100%;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .app-header {
+    padding: 10px 14px;
+  }
+
+  .app-main {
+    padding: 12px 14px calc(65px + env(safe-area-inset-bottom, 0px) + 14px);
+  }
+
+  .landing-main {
+    padding: 14px;
+  }
+
+  .bill-card,
+  .ledger-card,
+  .landing-card,
+  .upi-card {
+    padding: 12px;
+  }
+
+  .header-controls {
+    grid-template-columns: auto minmax(0, 0.9fr) minmax(0, 1.25fr);
+    gap: 6px;
+  }
+}
+
 
 

@@ -579,3 +579,51 @@ test('Part L: translations switch Ledger headings across 6 languages, fall back 
   assert.match(css, /\.split-grid\s*\{[^}]*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(css, /overflow-wrap:\s*anywhere/);
 });
+
+test('Part M: index.html viewport-fit=cover, max-width 600px full-width CSS, 48px targets, >=72px centered mic below box, and Bill empty state examples', () => {
+  const root = process.cwd();
+
+  // 1. index.html viewport tag
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(
+    html,
+    /<meta\s+name="viewport"\s+content="width=device-width,\s*initial-scale=1,\s*viewport-fit=cover"\s*\/?>/
+  );
+
+  // 2. CSS: @media (max-width: 600px) uses full width 100% and wide screens center around 480px
+  const css = fs.readFileSync(path.join(root, 'src', 'index.css'), 'utf8');
+  assert.match(css, /@media\s*\(\s*max-width:\s*600px\s*\)/);
+  assert.match(css, /\.app-shell\s*\{[^}]*max-width:\s*480px/);
+  assert.match(
+    css,
+    /@media\s*\(\s*max-width:\s*600px\s*\)[\s\S]*?\.app-shell\s*\{[^}]*max-width:\s*100%/
+  );
+
+  // 3. Base font >= 16px, inputs >= 16px, buttons/controls >= 48px, mic button >= 72px centered
+  assert.match(css, /font-size:\s*16px/);
+  assert.match(css, /button\s*\{[^}]*min-height:\s*48px/);
+  assert.match(css, /\.header-home-link\s*\{[^}]*min-height:\s*48px/);
+  assert.match(css, /\.header-lang-select\s*\{[^}]*min-height:\s*48px/);
+  assert.match(css, /\.header-settings-btn\s*\{[^}]*min-height:\s*48px/);
+  assert.match(css, /\.mic-btn\s*\{[^}]*width:\s*80px[^}]*height:\s*80px/);
+  assert.match(css, /\.voice-mic-row\s*\{[^}]*justify-content:\s*center/);
+  assert.match(css, /env\(safe-area-inset-bottom/);
+
+  // 4. VoiceBar puts mic row below text input row
+  const voiceBar = fs.readFileSync(
+    path.join(root, 'src', 'components', 'VoiceBar.jsx'),
+    'utf8'
+  );
+  const inputIdx = voiceBar.indexOf('className="voice-input-row"');
+  const micRowIdx = voiceBar.indexOf('className="voice-mic-row"');
+  assert.ok(inputIdx > 0 && micRowIdx > inputIdx, 'Mic button row placed below text input');
+
+  // 5. BillScreen empty state includes both example sentences and big MicButton
+  const billScreen = fs.readFileSync(
+    path.join(root, 'src', 'components', 'BillScreen.jsx'),
+    'utf8'
+  );
+  assert.match(billScreen, /2 kg rice, 1 surf excel, 3 Parle-G/);
+  assert.match(billScreen, /Put on Deepak's account/);
+  assert.match(billScreen, /<MicButton/);
+});
